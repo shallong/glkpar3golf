@@ -1,0 +1,25 @@
+{
+  "name": "par3golf",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "http-server . -p 3000 -o",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shallong/par3golf.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/shallong/par3golf/issues"
+  },
+  "homepage": "https://github.com/shallong/par3golf#readme",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

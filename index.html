@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grass League Korea | GLK Official</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #000;
+            color: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .liv-gradient {
+            background: linear-gradient(90deg, #c7ff00 0%, #a5d400 100%);
+        }
+
+        .text-neon { color: #c7ff00; }
+        .border-neon { border-color: #c7ff00; }
+        .bg-dark-gray { background-color: #111; }
+        .bg-card { background-color: #0d0d0d; }
+
+        .leaderboard-row:hover {
+            background-color: #1a1a1a;
+            cursor: pointer;
+        }
+
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        @keyframes pulse-neon {
+            0% { box-shadow: 0 0 0 0 rgba(199, 255, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(199, 255, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(199, 255, 0, 0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #ff0000;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse-neon 2s infinite;
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.7s ease forwards;
+        }
+
+        .stat-number {
+            animation: countUp 0.5s ease forwards;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            font-style: italic;
+            line-height: 1;
+        }
+
+        .format-card {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+        }
+
+        .format-card:hover {
+            border-color: #c7ff00;
+            transform: translateY(-4px);
+        }
+
+        .team-card {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #c7ff00, #a5d400);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .team-card:hover::before { transform: scaleX(1); }
+        .team-card:hover { border-color: #333; transform: translateY(-4px); }
+
+        .schedule-item {
+            border-left: 3px solid #222;
+            transition: border-color 0.3s ease;
+        }
+
+        .schedule-item:hover { border-left-color: #c7ff00; }
+
+        .sponsor-tier {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+        }
+
+        .sponsor-tier:hover { border-color: #c7ff00; }
+
+        .vision-bar {
+            height: 3px;
+            background: linear-gradient(90deg, #c7ff00, transparent);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #c7ff00; border-radius: 3px; }
+
+        /* Mobile nav */
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #000;
+            border-top: 1px solid #222;
+            padding: 1rem 1.5rem;
+            gap: 1rem;
+        }
+
+        .mobile-menu.open { display: flex; }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(199,255,0,0.08), rgba(199,255,0,0.02));
+            border: 1px solid rgba(199,255,0,0.2);
+        }
+
+        .ticker-wrapper {
+            overflow: hidden;
+            background: #c7ff00;
+            color: #000;
+            font-weight: 900;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 6px 0;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .ticker-inner {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 25s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 뉴스 티커 -->
+    <div class="ticker-wrapper">
+        <span class="ticker-inner">
+            ★ 2026 GLK 시즌1 개막 예정 &nbsp;&nbsp;&nbsp; ★ 참가 유튜브 채널 모집 진행 중 &nbsp;&nbsp;&nbsp; ★ TEMPE TO SEOUL 인비테이셔널 — Rolling Hills Par-3 Night Session &nbsp;&nbsp;&nbsp; ★ 리그 스폰서십 문의: contact@glk.kr &nbsp;&nbsp;&nbsp; ★ GLK는 한국 최초 파3 유튜버 골프 리그입니다 &nbsp;&nbsp;&nbsp;
+        </span>
+    </div>
+
+    <!-- 내비게이션 -->
+    <nav class="sticky top-0 z-50 bg-black border-b border-gray-800">
+        <div class="px-6 py-4 flex justify-between items-center max-w-7xl mx-auto">
+            <div class="flex items-center gap-8">
+                <a href="#home">
+                    <h1 class="text-2xl font-black italic tracking-tighter">GRASS LEAGUE <span class="text-neon">KOREA</span></h1>
+                </a>
+                <div class="hidden md:flex gap-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                    <a href="#about" class="hover:text-neon transition">About</a>
+                    <a href="#format" class="hover:text-neon transition">Format</a>
+                    <a href="#leaderboard" class="hover:text-neon transition">Leaderboard</a>
+                    <a href="#teams" class="hover:text-neon transition">Teams</a>
+                    <a href="#schedule" class="hover:text-neon transition">Schedule</a>
+                    <a href="#sponsors" class="hover:text-neon transition">Partners</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-xs font-bold text-red-500 hidden sm:flex items-center bg-red-500/10 px-3 py-1 rounded-full">
+                    <span class="live-indicator"></span> LIVE
+                </span>
+                <button class="liv-gradient text-black font-extrabold px-6 py-2 rounded-sm text-sm uppercase">참가신청</button>
+                <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="mobile-menu md:hidden text-sm font-bold uppercase tracking-widest text-gray-400">
+            <a href="#about" class="hover:text-neon">About</a>
+            <a href="#format" class="hover:text-neon">Format</a>
+            <a href="#leaderboard" class="hover:text-neon">Leaderboard</a>
+            <a href="#teams" class="hover:text-neon">Teams</a>
+            <a href="#schedule" class="hover:text-neon">Schedule</a>
+            <a href="#sponsors" class="hover:text-neon">Partners</a>
+        </div>
+    </nav>
+
+    <!-- 히어로 섹션 -->
+    <header id="home" class="relative min-h-[85vh] flex items-end p-8 bg-cover bg-center"
+        style="background-image: linear-gradient(to top, #000 20%, rgba(0,0,0,0.6) 60%, transparent), url('https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&q=80&w=2000');">
+        <div class="max-w-7xl mx-auto w-full pb-8">
+            <div class="inline-block bg-neon px-3 py-1 mb-4 text-xs font-black uppercase tracking-widest text-black" style="background:#c7ff00">
+                ★ 한국 최초 유튜버 파3 골프 리그
+            </div>
+            <h2 class="text-5xl md:text-8xl font-black italic uppercase leading-none mb-4">
+                GRASS LEAGUE<br><span class="text-neon">KOREA</span>
+            </h2>
+            <p class="text-gray-300 font-bold tracking-widest uppercase text-sm md:text-base mb-8 max-w-xl">
+                유튜브 골프 크리에이터들이 직접 팀을 꾸려 승부하는<br>
+                대한민국 최초 파3 골프 엔터테인먼트 리그
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="#about" class="liv-gradient text-black font-extrabold px-8 py-3 uppercase tracking-widest text-sm hover:opacity-90 transition">
+                    리그 알아보기
+                </a>
+                <a href="#leaderboard" class="border border-white/30 text-white font-extrabold px-8 py-3 uppercase tracking-widest text-sm hover:border-neon hover:text-neon transition">
+                    Leaderboard →
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 핵심 수치 섹션 -->
+    <section class="bg-dark-gray border-y border-gray-800 py-12 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-4xl md:text-5xl font-black text-neon italic">9+</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest mt-2 font-bold">참가 유튜브 채널</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-black text-neon italic">18H</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest mt-2 font-bold">파3 전용 코스</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-black text-neon italic">1M+</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest mt-2 font-bold">누적 팔로워 합산</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-black text-neon italic">LIVE</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest mt-2 font-bold">유튜브 동시 중계</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ABOUT / 비전 섹션 ===== -->
+    <section id="about" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <div class="vision-bar"></div>
+                    <p class="text-neon font-black uppercase tracking-widest text-xs mb-4">About GLK</p>
+                    <h3 class="section-title mb-8">골프 콘텐츠,<br>이제 <span class="text-neon">리그</span>가<br>된다</h3>
+                    <p class="text-gray-400 leading-relaxed mb-6">
+                        Grass League Korea(GLK)는 대한민국 골프 유튜브 크리에이터들이 소속 채널을 팀으로 삼아 맞붙는
+                        <strong class="text-white">한국 최초 파3 골프 엔터테인먼트 리그</strong>입니다.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed mb-6">
+                        단순한 친선 대결이 아닙니다. 팀 드래프트, 팀 포인트 경쟁, 플레이오프, 그리고 챔피언십까지
+                        정식 스포츠 리그의 구조를 갖춘 엔터테인먼트 콘텐츠 IP입니다.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed">
+                        각 채널은 자신의 유튜브 채널에서 동시에 경기를 중계하며, 팬들은 응원하는 채널의 시점으로
+                        경기를 즐기고, 리그 전체 순위와 결과는 GLK 공식 채널에서 통합 제공됩니다.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="highlight-box p-6 rounded-sm">
+                        <div class="text-neon text-2xl mb-3">⛳</div>
+                        <h4 class="font-black uppercase text-lg mb-2">Vision</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            골프 유튜브 생태계를 하나의 스포츠 리그로 통합, 시청자에게 새로운 응원 문화를 만들고
+                            크리에이터에게 새로운 콘텐츠 IP와 수익 모델을 제공한다.
+                        </p>
+                    </div>
+                    <div class="highlight-box p-6 rounded-sm">
+                        <div class="text-neon text-2xl mb-3">🏆</div>
+                        <h4 class="font-black uppercase text-lg mb-2">Mission</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            파3 골프라는 접근하기 쉬운 포맷으로 대중성을 높이고, 유튜브 동시 중계를 통해
+                            골프를 넘어 '응원하는 스포츠'로 포지셔닝한다.
+                        </p>
+                    </div>
+                    <div class="highlight-box p-6 rounded-sm">
+                        <div class="text-neon text-2xl mb-3">🚀</div>
+                        <h4 class="font-black uppercase text-lg mb-2">Value</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            크리에이터 × 팬덤 × 브랜드가 함께 성장하는 구조. GLK는 단순 콘텐츠가 아닌
+                            지속 가능한 스포츠 엔터테인먼트 생태계를 구축한다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 리그 포맷 섹션 ===== -->
+    <section id="format" class="bg-dark-gray py-24 px-6 border-y border-gray-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <div class="vision-bar mx-auto w-24"></div>
+                <p class="text-neon font-black uppercase tracking-widest text-xs mb-4">League Format</p>
+                <h3 class="section-title">어떻게 <span class="text-neon">싸우나</span></h3>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-16">
+                <div class="format-card p-8 rounded-sm">
+                    <div class="text-5xl font-black text-neon italic mb-4">01</div>
+                    <h4 class="font-black uppercase text-xl mb-4">팀 구성</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        각 유튜브 채널이 하나의 팀. 채널 운영자(오너)와 소속 선수(크리에이터, 게스트 프로)로
+                        팀을 구성합니다. 팀 로스터는 시즌 전 드래프트를 통해 결정됩니다.
+                    </p>
+                    <div class="mt-6 pt-6 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">팀 구성원</div>
+                        <div class="text-neon font-black text-lg mt-1">오너 + 선수 2~4명</div>
+                    </div>
+                </div>
+                <div class="format-card p-8 rounded-sm">
+                    <div class="text-5xl font-black text-neon italic mb-4">02</div>
+                    <h4 class="font-black uppercase text-xl mb-4">파3 코스 포맷</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        전 홀 파3, 18홀 기준. 짧은 거리로 더 많은 드라마가 만들어집니다.
+                        홀인원 이벤트, 스킨스 매치, 팀 스코어 합산 등 다양한 방식으로 진행됩니다.
+                    </p>
+                    <div class="mt-6 pt-6 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">경기 방식</div>
+                        <div class="text-neon font-black text-lg mt-1">18홀 스트로크 + 스킨스</div>
+                    </div>
+                </div>
+                <div class="format-card p-8 rounded-sm">
+                    <div class="text-5xl font-black text-neon italic mb-4">03</div>
+                    <h4 class="font-black uppercase text-xl mb-4">동시 유튜브 중계</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        각 팀은 자신의 채널에서 동시 생방송. 팬들은 좋아하는 채널 시점으로 시청 가능.
+                        GLK 공식 채널은 전체 리더보드와 하이라이트를 통합 제공합니다.
+                    </p>
+                    <div class="mt-6 pt-6 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">중계 플랫폼</div>
+                        <div class="text-neon font-black text-lg mt-1">YouTube 동시 멀티캠</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 시즌 구조 -->
+            <div class="bg-card border border-gray-800 p-8 rounded-sm">
+                <h4 class="font-black uppercase text-xl mb-8 text-center">시즌 구조</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                    <div>
+                        <div class="w-12 h-12 rounded-full border-2 border-neon flex items-center justify-center mx-auto mb-4 text-neon font-black">1</div>
+                        <div class="font-black uppercase text-sm mb-2">정규 리그</div>
+                        <div class="text-gray-500 text-xs">라운드 로빈<br>팀 포인트 적립</div>
+                    </div>
+                    <div>
+                        <div class="w-12 h-12 rounded-full border-2 border-neon flex items-center justify-center mx-auto mb-4 text-neon font-black">2</div>
+                        <div class="font-black uppercase text-sm mb-2">인비테이셔널</div>
+                        <div class="text-gray-500 text-xs">특별 이벤트<br>게스트 참가</div>
+                    </div>
+                    <div>
+                        <div class="w-12 h-12 rounded-full border-2 border-neon flex items-center justify-center mx-auto mb-4 text-neon font-black">3</div>
+                        <div class="font-black uppercase text-sm mb-2">플레이오프</div>
+                        <div class="text-gray-500 text-xs">상위 4팀<br>토너먼트 방식</div>
+                    </div>
+                    <div>
+                        <div class="w-12 h-12 rounded-full border-2 border-gray-600 flex items-center justify-center mx-auto mb-4 text-neon font-black">🏆</div>
+                        <div class="font-black uppercase text-sm mb-2 text-neon">챔피언십</div>
+                        <div class="text-gray-500 text-xs">시즌 파이널<br>우승팀 결정전</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 포인트 시스템 -->
+            <div class="mt-6 grid md:grid-cols-2 gap-6">
+                <div class="bg-card border border-gray-800 p-6 rounded-sm">
+                    <h4 class="font-black uppercase text-base mb-4">🏅 포인트 시스템</h4>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                            <span class="text-gray-400 text-sm">팀 우승</span>
+                            <span class="text-neon font-black">+10 pts</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                            <span class="text-gray-400 text-sm">개인 최저타</span>
+                            <span class="text-neon font-black">+3 pts</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                            <span class="text-gray-400 text-sm">홀인원 달성</span>
+                            <span class="text-neon font-black">+5 pts</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 text-sm">스킨스 획득</span>
+                            <span class="text-neon font-black">+1 pt / 홀</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-card border border-gray-800 p-6 rounded-sm">
+                    <h4 class="font-black uppercase text-base mb-4">📋 참가 자격</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <span class="text-neon mt-1">▶</span>
+                            <span class="text-gray-400 text-sm">구독자 5만 이상 골프 전문 유튜브 채널</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-neon mt-1">▶</span>
+                            <span class="text-gray-400 text-sm">채널 운영자(오너)가 직접 출전 가능자</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-neon mt-1">▶</span>
+                            <span class="text-gray-400 text-sm">경기 당일 유튜브 라이브 중계 필수</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-neon mt-1">▶</span>
+                            <span class="text-gray-400 text-sm">시즌 전체 일정 참가 확약 (최소 80%)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 리더보드 섹션 ===== -->
+    <main id="leaderboard" class="max-w-7xl mx-auto py-20 px-6">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+            <div>
+                <p class="text-neon font-black uppercase tracking-widest text-xs mb-2">Live Standings</p>
+                <h3 class="text-3xl font-black uppercase mb-4">Leaderboard</h3>
+                <div class="flex gap-4 text-sm font-bold text-gray-500 uppercase">
+                    <button class="pb-2 border-b-2 border-neon text-white" onclick="switchTab(this, 'individual')">개인</button>
+                    <button class="pb-2 border-b-2 border-transparent hover:text-white" onclick="switchTab(this, 'team')">팀 순위</button>
+                    <button class="pb-2 border-b-2 border-transparent hover:text-white" onclick="switchTab(this, 'stats')">통계</button>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <div class="bg-dark-gray px-4 py-2 rounded text-xs font-bold text-gray-400 uppercase">Round 1 — Ongoing</div>
+                <div class="bg-dark-gray px-4 py-2 rounded text-xs font-bold text-red-400 uppercase flex items-center gap-2">
+                    <span class="live-indicator"></span> Live
+                </div>
+            </div>
+        </div>
+
+        <!-- 개인 리더보드 -->
+        <div id="tab-individual" class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="text-xs text-gray-500 uppercase border-b border-gray-800">
+                        <th class="py-4 font-bold px-4">순위</th>
+                        <th class="py-4 font-bold">팀 / 오너</th>
+                        <th class="py-4 font-bold text-center">타수</th>
+                        <th class="py-4 font-bold text-center">홀</th>
+                        <th class="py-4 font-bold text-center">합계</th>
+                        <th class="py-4 font-bold text-right px-4">중계</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+        </div>
+
+        <!-- 팀 순위 탭 -->
+        <div id="tab-team" class="hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="text-xs text-gray-500 uppercase border-b border-gray-800">
+                        <th class="py-4 font-bold px-4">순위</th>
+                        <th class="py-4 font-bold">팀명</th>
+                        <th class="py-4 font-bold text-center">시즌 포인트</th>
+                        <th class="py-4 font-bold text-center">우승</th>
+                        <th class="py-4 font-bold text-center">홀인원</th>
+                        <th class="py-4 font-bold text-right px-4">트렌드</th>
+                    </tr>
+                </thead>
+                <tbody id="team-leaderboard-body"></tbody>
+            </table>
+        </div>
+
+        <!-- 통계 탭 -->
+        <div id="tab-stats" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-card border border-gray-800 p-6">
+                <div class="text-xs text-gray-500 uppercase tracking-widest mb-4 font-bold">최저타 기록</div>
+                <div class="text-4xl font-black text-neon italic mb-2">-7</div>
+                <div class="font-black">뻐꾸기 골프 TV</div>
+                <div class="text-xs text-gray-500 mt-1">김구라 / Round 1</div>
+            </div>
+            <div class="bg-card border border-gray-800 p-6">
+                <div class="text-xs text-gray-500 uppercase tracking-widest mb-4 font-bold">홀인원 기록</div>
+                <div class="text-4xl font-black text-neon italic mb-2">2</div>
+                <div class="font-black">이번 시즌 홀인원</div>
+                <div class="text-xs text-gray-500 mt-1">총 발생 횟수</div>
+            </div>
+            <div class="bg-card border border-gray-800 p-6">
+                <div class="text-xs text-gray-500 uppercase tracking-widest mb-4 font-bold">최다 시청자 경기</div>
+                <div class="text-4xl font-black text-neon italic mb-2">28K</div>
+                <div class="font-black">동시 접속자</div>
+                <div class="text-xs text-gray-500 mt-1">홍인규 vs 뻐꾸기 / R1</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== 참가팀 섹션 ===== -->
+    <section id="teams" class="bg-dark-gray py-24 px-6 border-y border-gray-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <p class="text-neon font-black uppercase tracking-widest text-xs mb-4">Season 1 Teams</p>
+                <h3 class="section-title">참가 <span class="text-neon">채널</span></h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="teams-grid"></div>
+        </div>
+    </section>
+
+    <!-- ===== 일정 섹션 ===== -->
+    <section id="schedule" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16">
+                <p class="text-neon font-black uppercase tracking-widest text-xs mb-4">2026 Schedule</p>
+                <h3 class="section-title">시즌 <span class="text-neon">일정</span></h3>
+            </div>
+            <div class="space-y-4" id="schedule-list"></div>
+        </div>
+    </section>
+
+    <!-- ===== 스폰서십 섹션 ===== -->
+    <section id="sponsors" class="bg-dark-gray py-24 px-6 border-y border-gray-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <p class="text-neon font-black uppercase tracking-widest text-xs mb-4">Partnership</p>
+                <h3 class="section-title">함께 <span class="text-neon">성장</span>하세요</h3>
+                <p class="text-gray-400 mt-6 max-w-2xl mx-auto">
+                    GLK는 골프 유튜브 생태계를 기반으로 한 고관여 골프 소비층에게 직접 닿는 유일한 스포츠 리그 플랫폼입니다.
+                </p>
+            </div>
+
+            <!-- 스폰서십 티어 -->
+            <div class="grid md:grid-cols-3 gap-6 mb-16">
+                <div class="sponsor-tier p-8 rounded-sm text-center">
+                    <div class="text-yellow-400 text-3xl mb-4">⬡</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest mb-2 font-bold">Bronze</div>
+                    <div class="text-2xl font-black mb-6">Official Supplier</div>
+                    <ul class="text-gray-400 text-sm space-y-3 text-left">
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 경기 중 로고 노출</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> SNS 브랜드 태그</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 공식 홈페이지 등재</li>
+                    </ul>
+                </div>
+                <div class="sponsor-tier p-8 rounded-sm text-center border-neon" style="border-color:#c7ff00; position:relative;">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-neon text-black text-xs font-black px-4 py-1 uppercase" style="background:#c7ff00">추천</div>
+                    <div class="text-neon text-3xl mb-4">◆</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest mb-2 font-bold">Silver</div>
+                    <div class="text-2xl font-black mb-6">Official Partner</div>
+                    <ul class="text-gray-400 text-sm space-y-3 text-left">
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 타이틀 스폰서 크레딧</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 유튜브 라이브 배너</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 브랜드 전용 이벤트 홀</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 제품 PPL 및 리뷰 연계</li>
+                    </ul>
+                </div>
+                <div class="sponsor-tier p-8 rounded-sm text-center">
+                    <div class="text-white text-3xl mb-4">★</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest mb-2 font-bold">Gold</div>
+                    <div class="text-2xl font-black mb-6">Title Sponsor</div>
+                    <ul class="text-gray-400 text-sm space-y-3 text-left">
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 리그 네이밍 라이트</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 전 경기 독점 오프닝</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 챔피언십 트로피 각인</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 크리에이터 전용 캠페인</li>
+                        <li class="flex items-center gap-2"><span class="text-neon">✓</span> 우선 협상권 (시즌2)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 스폰서십 문의 -->
+            <div class="highlight-box p-8 text-center">
+                <h4 class="font-black uppercase text-2xl mb-4">스폰서십 문의</h4>
+                <p class="text-gray-400 mb-6">골프 시장의 핵심 소비층에게 브랜드를 알리세요. 제안서 및 세부 패키지는 문의 시 제공됩니다.</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="mailto:contact@glk.kr" class="liv-gradient text-black font-extrabold px-8 py-3 uppercase tracking-widest text-sm hover:opacity-90 transition inline-block">
+                        contact@glk.kr
+                    </a>
+                    <a href="#" class="border border-white/30 text-white font-extrabold px-8 py-3 uppercase tracking-widest text-sm hover:border-neon hover:text-neon transition inline-block">
+                        제안서 다운로드
+                    </a>
+                </div>
+            </div>
+
+            <!-- 현재 파트너사 로고 플레이스홀더 -->
+            <div class="mt-16 text-center">
+                <div class="text-xs text-gray-600 uppercase tracking-widest mb-8 font-bold">Official Partners</div>
+                <div class="flex flex-wrap justify-center gap-8 items-center opacity-40">
+                    <div class="bg-gray-800 px-8 py-4 text-gray-500 font-black uppercase text-sm">Brand A</div>
+                    <div class="bg-gray-800 px-8 py-4 text-gray-500 font-black uppercase text-sm">Brand B</div>
+                    <div class="bg-gray-800 px-8 py-4 text-gray-500 font-black uppercase text-sm">Brand C</div>
+                    <div class="bg-gray-800 px-8 py-4 text-gray-500 font-black uppercase text-sm">Brand D</div>
+                </div>
+                <p class="text-gray-700 text-xs mt-4">파트너 로고가 이 곳에 표시됩니다</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CEO 메시지 섹션 ===== -->
+    <section class="py-24 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="vision-bar mx-auto w-24 mb-8"></div>
+            <p class="text-neon font-black uppercase tracking-widest text-xs mb-8">From the Founder</p>
+            <blockquote class="text-2xl md:text-3xl font-black italic leading-relaxed mb-12 text-gray-200">
+                "골프는 이미 충분히 재미있는 스포츠입니다.<br>
+                우리는 그것을 <span class="text-neon">함께 응원하는 리그</span>로 만들 것입니다."
+            </blockquote>
+            <div class="flex items-center justify-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-dark-gray border border-gray-700 flex items-center justify-center text-2xl">
+                    ⛳
+                </div>
+                <div class="text-left">
+                    <div class="font-black uppercase">Founder & CEO</div>
+                    <div class="text-gray-500 text-sm">Grass League Korea</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 팬 참여 / CTA ===== -->
+    <section class="bg-dark-gray py-24 px-6 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto text-center">
+            <h3 class="section-title mb-6">지금 <span class="text-neon">함께하세요</span></h3>
+            <p class="text-gray-400 mb-12 max-w-lg mx-auto">뉴스레터를 구독하면 경기 일정, 출전 선수, 라이브 중계 알림을 가장 먼저 받아볼 수 있습니다.</p>
+            <form class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto" onsubmit="handleSubscribe(event)">
+                <input type="email" placeholder="이메일 주소 입력" class="flex-1 bg-black border border-gray-700 focus:border-neon text-white px-4 py-3 outline-none font-bold text-sm" style="border-color:#333">
+                <button type="submit" class="liv-gradient text-black font-extrabold px-8 py-3 uppercase text-sm whitespace-nowrap">
+                    구독하기
+                </button>
+            </form>
+            <div class="mt-8 flex justify-center gap-6">
+                <a href="#" class="text-3xl text-gray-500 hover:text-red-500 transition"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="text-3xl text-gray-500 hover:text-pink-500 transition"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-3xl text-gray-500 hover:text-blue-500 transition"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="text-3xl text-gray-500 hover:text-sky-400 transition"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="bg-black py-16 px-6 border-t border-gray-900 text-center">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-4xl font-black italic tracking-tighter mb-4">GRASS LEAGUE <span class="text-neon">KOREA</span></h1>
+            <p class="text-gray-600 text-xs mb-8">대한민국 최초 유튜버 파3 골프 리그</p>
+            <div class="flex flex-wrap justify-center gap-6 text-xs text-gray-600 font-bold uppercase mb-8">
+                <a href="#about" class="hover:text-white transition">About</a>
+                <a href="#format" class="hover:text-white transition">Format</a>
+                <a href="#leaderboard" class="hover:text-white transition">Leaderboard</a>
+                <a href="#teams" class="hover:text-white transition">Teams</a>
+                <a href="#schedule" class="hover:text-white transition">Schedule</a>
+                <a href="#sponsors" class="hover:text-white transition">Partners</a>
+                <a href="mailto:contact@glk.kr" class="hover:text-white transition">Contact</a>
+            </div>
+            <p class="text-gray-700 text-xs tracking-widest uppercase">© 2026 GRASS LEAGUE KOREA. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <script>
+        // =================== DATA ===================
+        const leaderboardData = [
+            { pos: 1, team: "뻐꾸기 골프 TV", owner: "김구라 / 박노준", toPar: -7, thru: 14, total: 47, status: "live", icon: "🐦", pts: 28 },
+            { pos: 2, team: "홍인규 골프 TV", owner: "홍인규", toPar: -5, thru: 15, total: 50, status: "live", icon: "🏌️", pts: 24 },
+            { pos: 3, team: "조다조", owner: "조윤지", toPar: -4, thru: 12, total: 51, status: "live", icon: "⛳", pts: 20 },
+            { pos: 4, team: "김주형 TV", owner: "Tom Kim", toPar: -3, thru: 16, total: 52, status: "offline", icon: "🏅", pts: 17 },
+            { pos: 5, team: "박성현 파워샷", owner: "Namdalla", toPar: -1, thru: 10, total: 54, status: "live", icon: "⚡", pts: 15 },
+            { pos: 6, team: "굿굿 코리아", owner: "GLK Official", toPar: "E", thru: 18, total: 55, status: "finished", icon: "✨", pts: 13 },
+            { pos: 7, team: "임진한 클라쓰", owner: "임진한", toPar: +1, thru: 8, total: 56, status: "live", icon: "👑", pts: 10 },
+            { pos: 8, team: "공치리 군단", owner: "이승기", toPar: +2, thru: 5, total: 57, status: "live", icon: "🎬", pts: 8 },
+            { pos: 9, team: "나상현 골프", owner: "나상현", toPar: +4, thru: 3, total: 59, status: "live", icon: "🎤", pts: 5 }
+        ];
+
+        const teamsData = [
+            { name: "뻐꾸기 골프 TV", owner: "김구라 / 박노준", icon: "🐦", subs: "120만", color: "#c7ff00", desc: "국내 최대 골프 예능 채널. 김구라의 입담과 박노준 프로의 실력이 결합된 드림팀" },
+            { name: "홍인규 골프 TV", owner: "홍인규", icon: "🏌️", subs: "85만", color: "#00d4ff", desc: "탄탄한 스윙과 깔끔한 해설로 골프 입문자들에게 인기 높은 채널" },
+            { name: "조다조", owner: "조윤지", icon: "⛳", subs: "62만", color: "#ff6b35", desc: "다재다능한 여성 골퍼 조윤지의 개성 넘치는 골프 채널" },
+            { name: "김주형 TV", owner: "Tom Kim", icon: "🏅", subs: "55만", color: "#ffd700", desc: "PGA 투어 선수 김주형의 공식 채널. 세계 정상급 기량을 직접 볼 수 있는 채널" },
+            { name: "박성현 파워샷", owner: "Namdalla", icon: "⚡", subs: "47만", color: "#ff4757", desc: "강력한 드라이버 샷으로 유명한 파워 골퍼의 다이나믹한 콘텐츠" },
+            { name: "굿굿 코리아", owner: "GLK Official", icon: "✨", subs: "38만", color: "#c7ff00", desc: "GLK 공식 채널. 전체 경기 통합 중계 및 하이라이트 전문 채널" },
+            { name: "임진한 클라쓰", owner: "임진한", icon: "👑", subs: "32만", color: "#a855f7", desc: "전 KPGA 투어 선수 임진한의 레슨과 경기 콘텐츠로 중독성 있는 채널" },
+            { name: "공치리 군단", owner: "이승기", icon: "🎬", subs: "28만", color: "#06b6d4", desc: "배우 이승기가 이끄는 연예인 골프 팀. 순수 재미와 예능감이 가득" },
+            { name: "나상현 골프", owner: "나상현", icon: "🎤", subs: "21만", color: "#f97316", desc: "뮤지션 나상현의 골프 사랑이 담긴 감성 채널. 음악과 골프의 만남" }
+        ];
+
+        const scheduleData = [
+            { round: "R1", date: "2026. 03. 15", venue: "Rolling Hills Par-3, 서울", status: "ongoing", teams: "전팀 참가 — 인비테이셔널" },
+            { round: "R2", date: "2026. 04. 05", venue: "Sky72 Par-3, 인천", status: "upcoming", teams: "뻐꾸기 vs 홍인규 / 조다조 vs 김주형" },
+            { round: "R3", date: "2026. 04. 26", venue: "레이크사이드 CC, 용인", status: "upcoming", teams: "박성현 vs 임진한 / 굿굿 vs 공치리" },
+            { round: "R4", date: "2026. 05. 17", venue: "힐마루 Par-3, 양평", status: "upcoming", teams: "나상현 vs 뻐꾸기 / 홍인규 vs 조다조" },
+            { round: "Playoff", date: "2026. 06. 07", venue: "TBA (챔피언십 코스)", status: "upcoming", teams: "시즌 상위 4팀" },
+            { round: "Final", date: "2026. 06. 28", venue: "TBA — 챔피언십 코스", status: "upcoming", teams: "GLK 시즌1 챔피언십" }
+        ];
+
+        // =================== RENDER FUNCTIONS ===================
+
+        function renderLeaderboard() {
+            const body = document.getElementById('leaderboard-body');
+            body.innerHTML = leaderboardData.map(player => `
+                <tr class="leaderboard-row border-b border-gray-900 group">
+                    <td class="py-5 px-4 font-black text-xl italic ${player.pos <= 3 ? 'text-neon' : 'text-gray-500'}">
+                        ${player.pos <= 3 ? `<span class="text-neon">${player.pos}</span>` : player.pos}
+                    </td>
+                    <td class="py-5">
+                        <div class="flex items-center">
+                            <div class="team-logo group-hover:border-neon border border-transparent transition text-xl">${player.icon}</div>
+                            <div>
+                                <div class="font-black text-base uppercase">${player.team}</div>
+                                <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Owner: ${player.owner}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-5 text-center">
+                        <span class="font-black text-xl ${player.toPar < 0 ? 'text-neon' : (player.toPar === "E" ? 'text-white' : 'text-red-400')}">
+                            ${typeof player.toPar === 'number' && player.toPar > 0 ? '+' + player.toPar : player.toPar}
+                        </span>
+                    </td>
+                    <td class="py-5 text-center text-gray-400 font-bold">${player.thru}H</td>
+                    <td class="py-5 text-center font-black">${player.total}</td>
+                    <td class="py-5 text-right px-4">
+                        ${player.status === 'live' ?
+                            `<button onclick="alert('${player.team} 채널 라이브로 이동합니다')" class="bg-red-600 hover:bg-red-700 text-white text-[10px] font-black px-3 py-1.5 rounded-sm uppercase italic flex items-center gap-1 ml-auto">
+                                <span class="w-1.5 h-1.5 bg-white rounded-full inline-block"></span> LIVE
+                            </button>` :
+                            player.status === 'finished' ?
+                            `<button class="bg-gray-800 text-gray-500 text-[10px] font-black px-3 py-1.5 rounded-sm uppercase italic ml-auto block">완료</button>` :
+                            `<button class="bg-gray-800 text-gray-500 text-[10px] font-black px-3 py-1.5 rounded-sm uppercase italic ml-auto block cursor-not-allowed">Offline</button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTeamLeaderboard() {
+            const body = document.getElementById('team-leaderboard-body');
+            const sorted = [...leaderboardData].sort((a, b) => b.pts - a.pts);
+            body.innerHTML = sorted.map((team, i) => `
+                <tr class="leaderboard-row border-b border-gray-900">
+                    <td class="py-5 px-4 font-black text-xl italic ${i < 3 ? 'text-neon' : 'text-gray-500'}">${i + 1}</td>
+                    <td class="py-5">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${team.icon}</span>
+                            <span class="font-black uppercase">${team.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-5 text-center font-black text-neon text-xl">${team.pts}</td>
+                    <td class="py-5 text-center text-gray-400">${team.pos === 1 ? '1' : '0'}</td>
+                    <td class="py-5 text-center text-gray-400">${Math.floor(Math.random() * 2)}</td>
+                    <td class="py-5 text-right px-4 text-neon font-black">${i < 4 ? '▲' : '—'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            grid.innerHTML = teamsData.map(team => `
+                <div class="team-card p-6 rounded-sm cursor-pointer">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-full bg-gray-900 flex items-center justify-center text-3xl border border-gray-700">
+                            ${team.icon}
+                        </div>
+                        <div>
+                            <div class="font-black uppercase text-sm leading-tight">${team.name}</div>
+                            <div class="text-xs text-gray-500 mt-1">구독자 ${team.subs}</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-500 text-xs leading-relaxed mb-4">${team.desc}</p>
+                    <div class="flex justify-between items-center pt-4 border-t border-gray-800">
+                        <span class="text-xs text-gray-600 uppercase font-bold">Owner</span>
+                        <span class="text-xs font-black text-white">${team.owner}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSchedule() {
+            const list = document.getElementById('schedule-list');
+            list.innerHTML = scheduleData.map(item => `
+                <div class="schedule-item pl-6 py-5 bg-card border border-gray-800 hover:border-gray-700 transition ${item.status === 'ongoing' ? 'border-neon' : ''}">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-6">
+                            <div class="text-center min-w-[60px]">
+                                <div class="font-black text-xs text-gray-500 uppercase">${item.round}</div>
+                                ${item.status === 'ongoing' ?
+                                    '<div class="text-[10px] font-black text-red-400 uppercase flex items-center gap-1 justify-center mt-1"><span class="live-indicator"></span>LIVE</div>' :
+                                    '<div class="text-[10px] font-black text-gray-600 uppercase mt-1">예정</div>'
+                                }
+                            </div>
+                            <div>
+                                <div class="font-black text-base">${item.date}</div>
+                                <div class="text-xs text-gray-500 mt-1"><i class="fas fa-map-marker-alt text-neon mr-1"></i>${item.venue}</div>
+                                <div class="text-xs text-gray-600 mt-1">${item.teams}</div>
+                            </div>
+                        </div>
+                        <button class="${item.status === 'ongoing' ? 'liv-gradient text-black' : 'bg-gray-800 text-gray-500'} text-xs font-black px-5 py-2 uppercase tracking-wider flex-shrink-0">
+                            ${item.status === 'ongoing' ? '▶ 지금 시청' : '일정 보기'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =================== TAB SWITCHING ===================
+        function switchTab(btn, tabName) {
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[onclick^="switchTab"]').forEach(b => {
+                b.classList.remove('border-neon', 'text-white');
+                b.classList.add('border-transparent');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            btn.classList.add('border-neon', 'text-white');
+            btn.classList.remove('border-transparent');
+        }
+
+        // =================== MOBILE MENU ===================
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.remove('open');
+            });
+        });
+
+        // =================== SUBSCRIBE ===================
+        function handleSubscribe(e) {
+            e.preventDefault();
+            const input = e.target.querySelector('input');
+            if (input.value) {
+                alert(`${input.value} 주소로 GLK 뉴스레터 구독이 완료되었습니다! 🏌️`);
+                input.value = '';
+            }
+        }
+
+        // =================== INIT ===================
+        window.onload = () => {
+            renderLeaderboard();
+            renderTeamLeaderboard();
+            renderTeams();
+            renderSchedule();
+        };
+    </script>
+</body>
+</html>
